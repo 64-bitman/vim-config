@@ -42,6 +42,8 @@ syn region c3Comment start="\v/\*"   end="\v\*/" contains=c3Comment,c3Todo
 syn region c3Comment start="\v//"    end="\v$"   contains=c3Todo
 syn region c3Comment start="\v/\*\*" end="\v\*/" contains=c3Contract,c3Todo
 
+syn region c3DocComment matchgroup=c3Operator start="\v\zs(\<\*)\=?" end="\v\ze[\@\*>]" contains=c3Contract,c3Todo keepend
+
 syn match c3Contract contained "\v\@require>"
 syn match c3Contract contained "\v\@ensure>"
 syn match c3Contract contained "\v\@param\s+\[(in|out|inout)\]"
@@ -80,7 +82,15 @@ syn keyword c3BuiltinType ichar short  int  long  int128  sz iptr
 syn keyword c3BuiltinType char  ushort uint ulong uint128 usz uptr
 syn keyword c3BuiltinType float16 bfloat16 float double float128
 syn keyword c3BuiltinType untypedlist Char16 Char32
-syn keyword c3BuiltinType string zstring wstring dstring
+syn keyword c3BuiltinType zstring wstring dstring
+
+" plain 'string' (must come first)
+syn match c3BuiltinType display "\v<string>"
+
+" 'string' followed by '::' (defined later, so it wins)
+syn match c3Identifier  display "\v<string>\ze::"
+" 'string' followed by '::' (defined later, so it wins)
+syn match c3Identifier  display "\v\zs::<string>"
 
 syn keyword c3Null null
 syn keyword c3Boolean true false
@@ -137,6 +147,7 @@ syn match c3BuiltinAttr display "\v\@test>"
 syn match c3BuiltinAttr display "\v\@unused>"
 syn match c3BuiltinAttr display "\v\@used>"
 syn match c3BuiltinAttr display "\v\@veccall>"
+syn match c3BuiltinAttr display "\v\@constinit>"
 syn match c3BuiltinAttr display "\v\@wasm>"
 syn match c3BuiltinAttr display "\v\@weak>"
 syn match c3BuiltinAttr display "\v\@weaklink>"
@@ -200,6 +211,7 @@ hi def link c3HexBytes     String
 hi def link c3Base64       String
 hi def link c3Operator     Operator
 hi def link c3Delimiter    Delimiter
+hi def link c3DocComment   String
 hi def link c3Comment      Comment
 hi def link c3Contract     Comment
 
